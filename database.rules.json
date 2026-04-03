@@ -1,0 +1,24 @@
+{
+  "rules": {
+    "iot_readings": {
+      "$userId": {
+        ".read":  "auth != null && auth.uid == $userId",
+        ".write": "auth != null && auth.uid == $userId",
+        "$deviceId": {
+          "latest": {
+            ".validate": "newData.hasChildren(['reading', 'timestamp'])",
+            "reading": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            },
+            "flowRate": {
+              ".validate": "newData.isNumber() && newData.val() >= 0"
+            },
+            "timestamp": {
+              ".validate": "newData.isNumber()"
+            }
+          }
+        }
+      }
+    }
+  }
+}

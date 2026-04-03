@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Users can only read/write their own data
+    match /users/{userId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // IoT devices sub-collection
+    match /users/{userId}/iot_devices/{deviceId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Meter readings sub-collection
+    match /users/{userId}/meter_readings/{readingId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+
+      // Validate reading data on create
+      allow create: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.data.reading is number
+        && request.resource.data.reading >= 0
+        && request.resource.data.consumption is number
+        && request.resource.data.consumption >= 0;
+    }
+  }
+}
